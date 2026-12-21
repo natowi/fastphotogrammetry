@@ -1,0 +1,141 @@
+name: Build and publish release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    name: Prepare source and notices
+    runs-on: ubuntu-latest
+    outputs:
+      rust-version: ${{ steps.rust-version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Record Rust version
+        id: rust-version
+        run: echo "version=$(rustc -V | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+      - name: Check that the tag matches the workspace version
+        # the plugin README links the source archive of the release tag v<workspace version>
+        run: |
+          version=$(python -c "import sys; sys.path.insert(0, 'scripts'); import build_plugin; print(build_plugin.workspaceVersion())")
+          test "${GITHUB_REF_NAME}" = "v${version}" || { echo "tag ${GITHUB_REF_NAME} does not match version ${version}"; exit 1; }
+      - name: Generate third-party notices
+        run: |
+          python -m unittest discover -s tests -p test_packaging.py
+          cargo install cargo-about --version 0.8.4 --locked
+          rustup component add rust-docs
+          mkdir -p dist
+          python scripts/generate_notices.py dist/THIRD_PARTY_LICENSES.html
+          cp "$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html" dist/RUST_LICENSES.html
+      - name: Create corresponding source archive
+        run: |
+          mkdir -p source/.cargo
+          git archive HEAD | tar -xf - -C source
+          cp dist/THIRD_PARTY_LICENSES.html dist/RUST_LICENSES.html source/
+          printf '[toolchain]\nchannel = "%s"\n' '${{ steps.rust-version.outputs.version }}' > source/rust-toolchain.toml
+          (cd source && cargo vendor --locked --versioned-dirs vendor > .cargo/config.toml)
+          python scripts/pack_source.py source dist/fast_photogrammetry-source.zip
+      - name: Check corresponding source archive
+        run: |
+          python - <<'PY'
+          import re, zipfile
+          names = zipfile.ZipFile("dist/fast_photogrammetry-source.zip").namelist()
+          required = ["LICENSE", "NOTICE", "SOURCE_REBUILD.md", "Cargo.lock", "rust-toolchain.toml", ".cargo/config.toml",
+                      "THIRD_PARTY_LICENSES.html", "RUST_LICENSES.html"]
+          missing = [name for name in required if name not in names]
+          if not any(re.match(r"vendor/rawloader-[^/]+/LICENSE$", name) for name in names):
+              missing.append("vendor/rawloader-*/LICENSE")
+          if missing:
+              raise SystemExit(f"source archive lacks {missing}")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source
+          path: dist/fast_photogrammetry-source.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: license-report
+          path: |
+            dist/THIRD_PARTY_LICENSES.html
+            dist/RUST_LICENSES.html
+          if-no-files-found: error
+
+  build:
+    name: Build (${{ matrix.platform }})
+    needs: source
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            platform: windows-x86_64
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            platform: linux-x86_64
+          - os: macos-15
+            target: aarch64-apple-darwin
+            platform: macos-arm64
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ needs.source.outputs.rust-version }}
+          targets: ${{ matrix.target }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: license-report
+          path: dist
+      - run: cargo test --workspace --release --locked
+      - run: python scripts/build_plugin.py --target ${{ matrix.target }} --zip --license-report dist/THIRD_PARTY_LICENSES.html --rust-license-report dist/RUST_LICENSES.html
+      - name: Check license files in the plugin archive
+        shell: bash
+        run: |
+          python - <<'PY'
+          import glob, zipfile
+          for archive in glob.glob("dist/fast_photogrammetry-*.zip"):
+              names = zipfile.ZipFile(archive).namelist()
+              required = ["LICENSE", "NOTICE", "README.md", "THIRD_PARTY_LICENSES.html", "RUST_LICENSES.html"]
+              missing = [name for name in required if f"fast_photogrammetry/{name}" not in names]
+              if missing:
+                  raise SystemExit(f"{archive} lacks {missing}")
+              print(f"{archive}: license files present")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin-${{ matrix.platform }}
+          path: dist/fast_photogrammetry-*.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    needs: [source, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: dist/*.zip
