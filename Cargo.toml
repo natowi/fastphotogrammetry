@@ -1,0 +1,26 @@
+[workspace]
+resolver = "2"
+members = ["crates/fast-sfm", "crates/fast-depthmap", "crates/fast-meshing"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "MPL-2.0"
+repository = "https://github.com/natowi/fastphotogrammetry"
+
+[workspace.dependencies]
+anyhow = "1"
+ash = "0.38"
+exr = "1.72"
+image = { version = "0.25", default-features = false }
+naga = { version = "23", features = ["wgsl-in", "spv-out"] }
+rayon = "1.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+debug = false
+strip = true

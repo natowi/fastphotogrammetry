@@ -1,0 +1,29 @@
+[package]
+name = "fast-sfm"
+description = "GPU (Vulkan) incremental Structure-from-Motion for Meshroom, compatible with the AliceVision SfMData formats"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+build = "../shared/build_shaders.rs"
+
+[[bin]]
+name = "fast_incrementalSfM"
+path = "src/main.rs"
+
+[[bin]]
+name = "sfm-compare"
+path = "src/bin/sfm_compare.rs"
+
+[build-dependencies]
+naga.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+ash.workspace = true
+rayon.workspace = true
+serde_json.workspace = true
+# AliceVision image file types (aliceVision::image::EImageFileType): JPEG, PNG, TIFF, EXR; camera RAW
+# through rawloader. Any other format is coloured by aliceVision_sfmColorizing (see colorize.rs).
+image = { workspace = true, features = ["jpeg", "png", "tiff", "exr"] }
+rawloader = "0.37"

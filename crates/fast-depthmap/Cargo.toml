@@ -1,0 +1,51 @@
+[package]
+name = "fast-depthmap"
+description = "GPU (Vulkan) multi-view stereo depth map estimation for Meshroom, compatible with the AliceVision depth map formats"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+build = "../shared/build_shaders.rs"
+
+[[bin]]
+name = "fast_depthMapEstimation"
+path = "src/depth_map.rs"
+
+[[bin]]
+name = "depthmap-benchmark"
+path = "src/bin/depthmap_benchmark.rs"
+
+[[bin]]
+name = "depthmap-quality"
+path = "src/bin/depthmap_quality.rs"
+
+[[bin]]
+name = "exr-compare"
+path = "src/bin/exr_compare.rs"
+
+[[bin]]
+name = "exr-stats"
+path = "src/bin/exr_stats.rs"
+
+[[bin]]
+name = "inspect-alembic-camera"
+path = "src/bin/inspect_alembic_camera.rs"
+
+[[bin]]
+name = "inspect-exr-camera"
+path = "src/bin/inspect_exr_camera.rs"
+
+[build-dependencies]
+naga.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+ash.workspace = true
+exr.workspace = true
+naga.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# AliceVision image file types (aliceVision::image::EImageFileType): JPEG, PNG, TIFF, EXR.
+# PrepareDenseScene writes its images in one of these types; no other image decoders or encoders are linked.
+image = { workspace = true, features = ["jpeg", "png", "tiff", "exr"] }

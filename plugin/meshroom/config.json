@@ -1,0 +1,12 @@
+[
+    {
+        "key": "ALICEVISION_BIN",
+        "type": "path",
+        "value": "../../../aliceVision/bin"
+    },
+    {
+        "key": "FAST_DEPTHMAP_IMAGE_CACHE_MB",
+        "type": "string",
+        "value": "3072"
+    }
+]

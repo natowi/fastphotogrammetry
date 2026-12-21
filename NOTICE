@@ -1,0 +1,63 @@
+FastPhotogrammetry - a Meshroom community plugin
+Copyright (c) 2026 natowi
+https://github.com/natowi/fastphotogrammetry
+
+FastPhotogrammetry is distributed under the Mozilla Public License, v. 2.0
+(see LICENSE). Source code: https://github.com/natowi/fastphotogrammetry;
+the corresponding source of every binary release is attached to that release
+as fast_photogrammetry-source.zip
+(https://github.com/natowi/fastphotogrammetry/releases).
+
+
+Meshroom and AliceVision
+------------------------
+
+Meshroom (https://github.com/alicevision/Meshroom) and AliceVision
+(https://github.com/alicevision/AliceVision) are
+Copyright (c) AliceVision contributors and distributed under the
+Mozilla Public License, v. 2.0.
+
+Derived from Meshroom (node descriptions and pipeline template):
+  plugin/meshroom/fastPhotogrammetry/DepthMapFast.py
+  plugin/meshroom/fastPhotogrammetry/MeshingFast.py
+  plugin/meshroom/fastPhotogrammetry/StructureFromMotionFast.py
+  plugin/meshroom/photogrammetryFast.mg
+
+Portions based on AliceVision (algorithms and conventions of the
+corresponding AliceVision programs):
+  crates/shared/camera.rs
+  crates/fast-sfm/src/sfm.rs
+  crates/fast-sfm/src/colorize.rs
+  crates/fast-sfm/src/tracks.rs
+  crates/fast-sfm/src/transform.rs
+  crates/fast-depthmap/src/sgm.rs
+  crates/fast-depthmap/src/depth_map.rs
+  crates/fast-depthmap/src/depth_map_core.rs
+  crates/fast-depthmap/src/vulkan_backend.rs
+  crates/fast-depthmap/shaders/native_cost_finalize.wgsl
+  crates/fast-depthmap/shaders/native_cost_legacy.wgsl
+  crates/fast-depthmap/shaders/native_depth_refine.wgsl
+  crates/fast-depthmap/shaders/native_depth_refine_buffer.wgsl
+
+Other files read and write the AliceVision / Meshroom file formats
+(SfMData, Alembic, depth maps, reports) for interoperability.
+
+The executables do not contain AliceVision code from a library. At runtime,
+fast_meshing and fast_incrementalSfM may call the AliceVision programs
+aliceVision_convertSfMFormat and aliceVision_sfmColorizing of the Meshroom
+installation as separate processes.
+
+
+Third-party software
+--------------------
+
+Binary releases contain:
+  THIRD_PARTY_LICENSES.html  licenses and notices of the Rust packages built
+                             into the executables, among them rawloader
+                             (GNU LGPL 2.1, used by fast_incrementalSfM)
+  RUST_LICENSES.html         licenses of the Rust standard library
+
+rawloader is licensed under the GNU Lesser General Public License, version
+2.1. The corresponding source, including rawloader, and instructions for
+rebuilding with a modified rawloader (SOURCE_REBUILD.md) are in
+fast_photogrammetry-source.zip of the same release.

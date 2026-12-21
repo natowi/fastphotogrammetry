@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Third-party licenses</title></head>
+<body>
+<h1>Third-party licenses</h1>
+<p>FastPhotogrammetry, Copyright (c) 2026 natowi, is distributed under the Mozilla Public License 2.0
+(see <code>LICENSE</code> and <code>NOTICE</code>). The executables contain the Rust packages listed below.</p>
+<p>Each package is listed with its complete license expression. Where a package is offered under several
+licenses (for example <code>MIT OR Apache-2.0</code>), all of them are named; the section in which the package
+appears contains the license text selected for this distribution, and every license file the package ships
+(for example <code>LICENSE-MIT</code> and <code>LICENSE-APACHE</code>) is reproduced in the appendix at the end of this file.</p>
+{{#each licenses}}
+<section>
+  <h2>{{name}}</h2>
+  <p>Used by:</p>
+  <ul>
+    {{#each used_by}}<li>{{crate.name}} {{crate.version}} (license: {{crate.license}})</li>
+    {{/each}}
+  </ul>
+  <pre>{{text}}</pre>
+</section>
+{{/each}}
+<section>
+  <h2>Additional copyright notices</h2>
+  <p>These packages do not include a license file with a copyright line. The notices below are taken from
+  their upstream repositories. This distribution uses them under the MIT license, whose text follows; the
+  texts of the alternative licenses (Apache-2.0, Zlib) are contained in the sections above.</p>
+  <ul>
+    <li>naga 23.1.0 (license: MIT OR Apache-2.0): Copyright (c) 2021 The gfx-rs developers</li>
+    <li>zune-inflate 0.2.54 (license: MIT OR Apache-2.0 OR Zlib): Copyright (c) zune-image developers</li>
+  </ul>
+  <pre>Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+</section>
+<section>
+  <h2>Windows builds made with MinGW-w64 (x86_64-pc-windows-gnu)</h2>
+  <p>The official release archives are built with MSVC and do not contain MinGW-w64 code. Executables built
+  for the <code>x86_64-pc-windows-gnu</code> target contain statically linked parts of the MinGW-w64 runtime
+  (including winpthreads) and of the GCC runtime library (libgcc, under the GCC Runtime Library Exception).
+  Plugin folders built for that target with <code>scripts/build_plugin.py</code> contain the license files of
+  the MinGW-w64 installation used for the build in the folder <code>MINGW_LICENSES</code>.</p>
+</section>
+</body>
+</html>
